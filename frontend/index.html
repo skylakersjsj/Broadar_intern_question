@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cabinet Cutting Optimizer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+
+  <div class="layout">
+
+    <!-- ── 左侧：输入区 ── -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>Cabinet Cutting<br/>Optimizer</h1>
+      </div>
+
+      <section class="card">
+        <h2>板材规格</h2>
+        <div class="spec-row"><span>宽度</span><strong>48"</strong></div>
+        <div class="spec-row"><span>高度</span><strong>96"</strong></div>
+        <div class="spec-row"><span>材料厚度</span><strong>3/4"</strong></div>
+        <div class="spec-row"><span>叠切上限</span><strong>4 张</strong></div>
+      </section>
+
+      <section class="card">
+        <div class="section-header">
+          <h2>订单列表</h2>
+          <div class="header-actions">
+            <button class="btn-small btn-import" onclick="triggerCSVImport()">导入 CSV</button>
+            <button class="btn-small" onclick="addOrderRow()">+ 添加</button>
+          </div>
+        </div>
+        <input type="file" id="csv-file-input" accept=".csv" style="display:none" onchange="handleCSVFile(event)" />
+        <div class="table-wrapper">
+          <table id="order-table">
+            <thead>
+              <tr>
+                <th>订单号</th>
+                <th>宽 (in)</th>
+                <th>高 (in)</th>
+                <th>数量</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="order-body">
+              <tr>
+                <td><input type="text" value="A001" /></td>
+                <td><input type="number" value="36" min="1" /></td>
+                <td><input type="number" value="42" min="1" /></td>
+                <td><input type="number" value="2" min="1" /></td>
+                <td><button class="btn-del" onclick="removeRow(this)">×</button></td>
+              </tr>
+              <tr>
+                <td><input type="text" value="B002" /></td>
+                <td><input type="number" value="30" min="1" /></td>
+                <td><input type="number" value="36" min="1" /></td>
+                <td><input type="number" value="3" min="1" /></td>
+                <td><button class="btn-del" onclick="removeRow(this)">×</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <button class="btn-primary" id="optimize-btn" onclick="runOptimize()">
+        开始计算
+      </button>
+      <button class="btn-secondary" id="report-btn" onclick="runReport()" style="display:none;">
+        生成 AI 报告
+      </button>
+      <div id="error-msg" class="error-msg hidden"></div>
+    </aside>
+
+    <!-- ── 右侧：结果区 ── -->
+    <main class="main" id="main-panel">
+
+      <!-- 空状态 -->
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon">⚙️</div>
+        <p>输入订单后点击「开始计算」</p>
+      </div>
+
+      <!-- 结果（初始隐藏） -->
+      <div id="result-panel" class="hidden">
+
+        <!-- 统计卡片 -->
+        <div class="stat-cards">
+          <div class="stat-card">
+            <div class="stat-label">板材用量</div>
+            <div class="stat-value" id="stat-sheets">—</div>
+            <div class="stat-unit">张 (48"×96")</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">材料利用率</div>
+            <div class="stat-value" id="stat-util">—</div>
+            <div class="stat-unit">%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">切割批次</div>
+            <div class="stat-value" id="stat-batches">—</div>
+            <div class="stat-unit">批</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">叠切批次</div>
+            <div class="stat-value" id="stat-stack">—</div>
+            <div class="stat-unit">批可叠切</div>
+          </div>
+        </div>
+
+        <!-- 导出 -->
+        <div class="result-toolbar">
+          <div class="export-actions">
+            <button class="btn-export" onclick="exportCuttingList()">导出切割清单</button>
+            <button class="btn-export" onclick="exportOrderMapping()">导出订单映射</button>
+          </div>
+        </div>
+
+        <!-- Tab 导航 -->
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('cutting')">切割计划</button>
+          <button class="tab" onclick="switchTab('batches')">效率批次</button>
+          <button class="tab" onclick="switchTab('mapping')">订单映射</button>
+          <button class="tab" onclick="switchTab('layout')">布局图</button>
+        </div>
+
+        <div id="tab-cutting" class="tab-content"></div>
+        <div id="tab-batches" class="tab-content hidden"></div>
+        <div id="tab-mapping" class="tab-content hidden"></div>
+        <div id="tab-layout" class="tab-content hidden"></div>
+
+        <!-- AI 报告 -->
+        <div id="report-section" class="hidden">
+          <h3>AI 生产报告</h3>
+          <pre id="report-content" class="report-box"></pre>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
